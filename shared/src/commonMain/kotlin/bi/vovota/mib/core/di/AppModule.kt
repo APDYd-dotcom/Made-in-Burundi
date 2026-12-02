@@ -8,7 +8,7 @@ import org.koin.dsl.module
 val coreModule = module {
     single { StorageManager() }
     single { LanguageManager(get()) }
-    single { HttpClientFactory.create() }
+    single { HttpClientFactory.create(get()) }
 }
 
 val appModules = listOf(
