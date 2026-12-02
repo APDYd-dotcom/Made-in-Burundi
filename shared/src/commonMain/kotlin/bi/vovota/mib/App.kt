@@ -10,7 +10,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import bi.vovota.mib.core.storage.StorageManager
 import bi.vovota.mib.core.theme.MibTheme
+import bi.vovota.mib.features.auth.data.AuthRepository
+import bi.vovota.mib.features.auth.ui.LoginScreen
 import bi.vovota.mib.features.cart.ui.CartScreen
 import bi.vovota.mib.features.home.ui.HomeScreen
 import bi.vovota.mib.features.manufacturers.ui.ManufacturersScreen
@@ -18,6 +21,7 @@ import bi.vovota.mib.features.orders.ui.OrdersScreen
 import bi.vovota.mib.features.profile.ui.ProfileScreen
 import bi.vovota.mib.navigation.BottomNavItem
 import bi.vovota.mib.navigation.Screen
+import org.koin.compose.koinInject
 
 @Composable
 fun App() {
@@ -84,7 +88,22 @@ fun App() {
                     OrdersScreen()
                 }
                 composable(Screen.Profile.route) {
-                    ProfileScreen()
+                    val authRepository: AuthRepository = koinInject()
+                    val storage: StorageManager = koinInject()
+                    val isLoggedIn by authRepository.isLoggedIn.collectAsState()
+                    ProfileScreen(
+                        isLoggedIn = isLoggedIn,
+                        userName = storage.getUserName().orEmpty(),
+                        userEmail = storage.getUserEmail().orEmpty(),
+                        onNavigateToLogin = { navController.navigate(Screen.Login.route) },
+                        onLogout = { authRepository.logout() }
+                    )
+                }
+                composable(Screen.Login.route) {
+                    LoginScreen(
+                        onLoginSuccess = { navController.popBackStack() },
+                        onSkip = { navController.popBackStack() }
+                    )
                 }
             }
         }

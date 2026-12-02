@@ -12,7 +12,11 @@ import bi.vovota.mib.core.i18n.Strings
 
 @Composable
 fun ProfileScreen(
-    onNavigateToLogin: () -> Unit = {}
+    isLoggedIn: Boolean = false,
+    userName: String = "",
+    userEmail: String = "",
+    onNavigateToLogin: () -> Unit = {},
+    onLogout: () -> Unit = {}
 ) {
     var selectedLanguage by remember { mutableStateOf(Strings.currentLanguage) }
 
@@ -31,11 +35,27 @@ fun ProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = Strings.navProfile,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
+            if (isLoggedIn) {
+                Text(
+                    text = userName.ifBlank { Strings.navProfile },
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                if (userEmail.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = userEmail,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                Text(
+                    text = Strings.navProfile,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Spacer(modifier = Modifier.height(32.dp))
 
             // Language Selector Card
@@ -75,11 +95,20 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            OutlinedButton(
-                onClick = onNavigateToLogin,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(Strings.continueWithGoogle)
+            if (isLoggedIn) {
+                OutlinedButton(
+                    onClick = onLogout,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(Strings.logout)
+                }
+            } else {
+                Button(
+                    onClick = onNavigateToLogin,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(Strings.continueWithGoogle)
+                }
             }
         }
     }

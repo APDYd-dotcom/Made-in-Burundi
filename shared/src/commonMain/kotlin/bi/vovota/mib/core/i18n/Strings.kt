@@ -43,4 +43,25 @@ object Strings {
     val featuredManufacturers get() = get("Featured Manufacturers", "Fabricants en Vedette")
     val featuredProducts get() = get("Featured Products", "Produits en Vedette")
     val categories get() = get("Categories", "Catégories")
+
+    // Login
+    val loginTitle get() = get("Welcome back", "Bienvenue")
+    val loginSubtitle get() = get(
+        "Sign in to order from Burundian manufacturers and follow your orders.",
+        "Connectez-vous pour commander auprès des fabricants burundais et suivre vos commandes."
+    )
+    val browseWithoutAccount get() = get("Browse without signing in", "Parcourir sans se connecter")
+    val loginGoogleFailed get() = get(
+        "Google sign-in failed. Please try again.",
+        "La connexion Google a échoué. Veuillez réessayer."
+    )
+    val loginNetworkError get() = get(
+        "No connection. Check your internet and try again.",
+        "Pas de connexion. Vérifiez votre internet et réessayez."
+    )
+    val loginServerRefused get() = get(
+        "The server could not sign you in. Please try again later.",
+        "Le serveur n'a pas pu vous connecter. Veuillez réessayer plus tard."
+    )
+    val signedInAs get() = get("Signed in as", "Connecté en tant que")
 }
