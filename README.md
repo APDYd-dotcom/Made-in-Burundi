@@ -7,14 +7,12 @@ A modern, professional B2B e-commerce mobile application for **Made in Burundi**
 ## 🚀 Tech Stack
 
 - **Kotlin Multiplatform (KMP)** & **Compose Multiplatform**: Shared UI and logic across Android & iOS.
-- **Koin**: Dependency injection (`koin-compose`, `koin-compose-viewmodel`).
-- **Ktor Client** + `kotlinx.serialization`: Type-safe REST API communication.
-- **Multiplatform ViewModel** + `StateFlow`: Reactive UI architecture (`UiState`).
-- **Navigation**: Multiplatform Compose Navigation.
-- **Coil 3**: Shared image loading.
-- **multiplatform-settings**: Secure token and cart persistence.
-- **Material 3**: Customized with official brand colors.
-- **Google Sign-In**: Credential Manager (Android) & official GoogleSignIn SDK (iOS).
+- **Koin 4.0**: Dependency injection (`koin-core`, `koin-compose`, `koin-compose-viewmodel`).
+- **Ktor 3** + `kotlinx.serialization`: REST API HTTP client with timeouts, logging, and token authorization.
+- **Navigation Compose Multiplatform**: Tab navigation and screen routing.
+- **multiplatform-settings**: Platform settings persistence for auth token, user info, language preference, and cart data.
+- **Coil 3**: Image loading.
+- **Material 3**: Brand-aligned color palette and typography.
 
 ---
 
@@ -26,25 +24,27 @@ A modern, professional B2B e-commerce mobile application for **Made in Burundi**
 - **Text Primary**: `#202124`
 - **Text Secondary**: `#5F6368`
 - **Border / Line**: `#DADCE0`
-- **Currency**: Prices in **BIF** (e.g., `45 000 BIF`)
+- **Currency**: Prices formatted in **BIF** (e.g., `45 000 BIF`)
 
 ---
 
-## 📁 Project Structure
+## 📁 Project Structure & Current Setup
 
 ```text
-├── androidApp/          # Android entry point Activity & configuration
+├── androidApp/          # Android entry point (MibApplication, MainActivity)
 ├── iosApp/              # iOS SwiftUI entry point & Xcode project
 └── shared/
     └── src/
-        ├── commonMain/  # Shared Compose UI, ViewModels, Repositories, Ktor API, Koin modules
-        ├── androidMain/ # Android-specific platform implementations (Google Auth Credential Manager)
-        └── iosMain/     # iOS-specific platform implementations (GoogleSignIn SDK bridge)
+        ├── commonMain/  # Core DI, network client, i18n (EN/FR), storage, navigation & screen components
+        ├── androidMain/ # Android platform integrations (device language, settings)
+        └── iosMain/     # iOS platform integrations (MainViewController, device language, settings)
 ```
 
 ---
 
-## 🔌 API Endpoints Summary
+## 🔌 API Specification Overview
+
+The app connects to the official OpenAPI 3.0.3 backend at `https://madeinburundi.shop`:
 
 | Endpoint | Method | Auth | Description |
 | :--- | :--- | :--- | :--- |
@@ -54,8 +54,8 @@ A modern, professional B2B e-commerce mobile application for **Made in Burundi**
 | `/api/products/` | `GET` | Public | Product catalog |
 | `/api/products/{slug}/` | `GET` | Public | Product details |
 | `/api/auth/google/` | `POST` | Public | Google ID Token authentication (`{"id_token": "..."}`) |
-| `/api/profile/` | `GET`, `PUT` | `Token` | User profile management |
-| `/api/addresses/` | `GET`, `POST` | `Token` | Delivery address management |
+| `/api/profile/` | `GET`, `PATCH` | `Token` | User profile management |
+| `/api/addresses/` | `GET`, `POST`, `PUT`, `DELETE` | `Token` | Delivery address management |
 | `/api/orders/` | `GET`, `POST` | `Token` | Order history & cash-on-delivery placement |
 
 ---
@@ -66,7 +66,6 @@ A modern, professional B2B e-commerce mobile application for **Made in Burundi**
 ```bash
 ./gradlew :androidApp:assembleDebug
 ```
-Or select **androidApp** from the Android Studio run widget and press **Run**.
 
 ### iOS
-Open the `iosApp/iosApp.xcodeproj` in Xcode or run via Android Studio iOS run configuration.
+Open `iosApp/iosApp.xcodeproj` in Xcode or run via Android Studio iOS run configuration.
