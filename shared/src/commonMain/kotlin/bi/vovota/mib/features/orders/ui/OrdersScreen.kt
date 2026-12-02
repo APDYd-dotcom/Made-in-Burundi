@@ -9,7 +9,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bi.vovota.mib.core.i18n.Strings
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrdersScreen() {
     Scaffold(
