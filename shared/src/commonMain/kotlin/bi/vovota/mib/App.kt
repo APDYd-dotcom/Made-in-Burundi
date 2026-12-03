@@ -21,10 +21,19 @@ import bi.vovota.mib.features.orders.ui.OrdersScreen
 import bi.vovota.mib.features.profile.ui.ProfileScreen
 import bi.vovota.mib.navigation.BottomNavItem
 import bi.vovota.mib.navigation.Screen
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
+import coil3.network.ktor3.KtorNetworkFetcherFactory
 import org.koin.compose.koinInject
 
 @Composable
 fun App() {
+    setSingletonImageLoaderFactory { context ->
+        ImageLoader.Builder(context)
+            .components { add(KtorNetworkFetcherFactory()) }
+            .build()
+    }
+
     MibTheme {
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
