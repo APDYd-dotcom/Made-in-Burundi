@@ -6,6 +6,13 @@ import bi.vovota.mib.core.storage.StorageManager
 import bi.vovota.mib.features.auth.data.AuthApi
 import bi.vovota.mib.features.auth.data.AuthRepository
 import bi.vovota.mib.features.auth.ui.AuthViewModel
+import bi.vovota.mib.features.home.ui.HomeViewModel
+import bi.vovota.mib.features.manufacturers.data.ManufacturerRepository
+import bi.vovota.mib.features.manufacturers.ui.ManufacturerDetailViewModel
+import bi.vovota.mib.features.manufacturers.ui.ManufacturersViewModel
+import bi.vovota.mib.features.products.data.ProductRepository
+import bi.vovota.mib.features.products.ui.ProductDetailViewModel
+import bi.vovota.mib.features.products.ui.ProductsViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -21,7 +28,19 @@ val authModule = module {
     viewModel { AuthViewModel(get()) }
 }
 
+val catalogModule = module {
+    single { ProductRepository(get()) }
+    single { ManufacturerRepository(get()) }
+
+    viewModel { HomeViewModel(get(), get()) }
+    viewModel { ProductsViewModel(get()) }
+    viewModel { ProductDetailViewModel(get(), get()) }
+    viewModel { ManufacturersViewModel(get()) }
+    viewModel { ManufacturerDetailViewModel(get(), get()) }
+}
+
 val appModules = listOf(
     coreModule,
-    authModule
+    authModule,
+    catalogModule
 )

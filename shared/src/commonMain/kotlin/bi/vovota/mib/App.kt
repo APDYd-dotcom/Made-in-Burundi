@@ -16,8 +16,11 @@ import bi.vovota.mib.features.auth.data.AuthRepository
 import bi.vovota.mib.features.auth.ui.LoginScreen
 import bi.vovota.mib.features.cart.ui.CartScreen
 import bi.vovota.mib.features.home.ui.HomeScreen
+import bi.vovota.mib.features.manufacturers.ui.ManufacturerDetailScreen
 import bi.vovota.mib.features.manufacturers.ui.ManufacturersScreen
 import bi.vovota.mib.features.orders.ui.OrdersScreen
+import bi.vovota.mib.features.products.ui.ProductDetailScreen
+import bi.vovota.mib.features.products.ui.ProductsScreen
 import bi.vovota.mib.features.profile.ui.ProfileScreen
 import bi.vovota.mib.navigation.BottomNavItem
 import bi.vovota.mib.navigation.Screen
@@ -85,10 +88,29 @@ fun App() {
                 modifier = Modifier.padding(paddingValues)
             ) {
                 composable(Screen.Home.route) {
-                    HomeScreen()
+                    HomeScreen(
+                        onProductClick = { slug -> navController.navigate(Screen.ProductDetail.createRoute(slug)) },
+                        onManufacturerClick = { slug ->
+                            navController.navigate(Screen.ManufacturerDetail.createRoute(slug))
+                        },
+                        onCategoryClick = { id -> navController.navigate(Screen.Products.createRoute(categoryId = id)) },
+                        onSeeAllProducts = { navController.navigate(Screen.Products.createRoute()) },
+                        onSeeAllFeatured = { navController.navigate(Screen.Products.createRoute(featured = true)) },
+                        onSeeAllManufacturers = {
+                            navController.navigate(Screen.Manufacturers.route) {
+                                popUpTo(Screen.Home.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    )
                 }
                 composable(Screen.Manufacturers.route) {
-                    ManufacturersScreen()
+                    ManufacturersScreen(
+                        onManufacturerClick = { slug ->
+                            navController.navigate(Screen.ManufacturerDetail.createRoute(slug))
+                        }
+                    )
                 }
                 composable(Screen.Cart.route) {
                     CartScreen()
@@ -106,6 +128,32 @@ fun App() {
                         userEmail = storage.getUserEmail().orEmpty(),
                         onNavigateToLogin = { navController.navigate(Screen.Login.route) },
                         onLogout = { authRepository.logout() }
+                    )
+                }
+                composable(Screen.Products.route) { entry ->
+                    val args = entry.arguments
+                    ProductsScreen(
+                        categoryId = args?.getString("categoryId")?.toIntOrNull()?.takeIf { it > 0 },
+                        manufacturerId = args?.getString("manufacturerId")?.toIntOrNull()?.takeIf { it > 0 },
+                        featuredOnly = args?.getString("featured") == "true",
+                        onBack = { navController.popBackStack() },
+                        onProductClick = { slug -> navController.navigate(Screen.ProductDetail.createRoute(slug)) }
+                    )
+                }
+                composable(Screen.ProductDetail.route) { entry ->
+                    ProductDetailScreen(
+                        slug = entry.arguments?.getString("slug").orEmpty(),
+                        onBack = { navController.popBackStack() },
+                        onManufacturerClick = { slug ->
+                            navController.navigate(Screen.ManufacturerDetail.createRoute(slug))
+                        }
+                    )
+                }
+                composable(Screen.ManufacturerDetail.route) { entry ->
+                    ManufacturerDetailScreen(
+                        slug = entry.arguments?.getString("slug").orEmpty(),
+                        onBack = { navController.popBackStack() },
+                        onProductClick = { slug -> navController.navigate(Screen.ProductDetail.createRoute(slug)) }
                     )
                 }
                 composable(Screen.Login.route) {
