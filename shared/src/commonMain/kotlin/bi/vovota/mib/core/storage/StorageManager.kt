@@ -4,7 +4,7 @@ import com.russhwolf.settings.Settings
 import com.russhwolf.settings.get
 import com.russhwolf.settings.set
 
-class StorageManager(private val settings: Settings = Settings()) {
+class StorageManager(private val settings: Settings = createSettings()) {
 
     companion object {
         private const val KEY_AUTH_TOKEN = "key_auth_token"

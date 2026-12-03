@@ -12,6 +12,10 @@ sealed class Screen(val route: String) {
     object ManufacturerDetail : Screen("manufacturer/{slug}") {
         fun createRoute(slug: String) = "manufacturer/$slug"
     }
+    object Products : Screen("products/{categoryId}/{manufacturerId}/{featured}") {
+        fun createRoute(categoryId: Int = 0, manufacturerId: Int = 0, featured: Boolean = false) =
+            "products/$categoryId/$manufacturerId/$featured"
+    }
     object Login : Screen("login")
     object Checkout : Screen("checkout")
 }
