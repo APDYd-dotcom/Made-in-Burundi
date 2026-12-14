@@ -6,10 +6,15 @@ import bi.vovota.mib.core.storage.StorageManager
 import bi.vovota.mib.features.auth.data.AuthApi
 import bi.vovota.mib.features.auth.data.AuthRepository
 import bi.vovota.mib.features.auth.ui.AuthViewModel
+import bi.vovota.mib.features.cart.data.CartRepository
+import bi.vovota.mib.features.cart.ui.CartViewModel
 import bi.vovota.mib.features.home.ui.HomeViewModel
 import bi.vovota.mib.features.manufacturers.data.ManufacturerRepository
 import bi.vovota.mib.features.manufacturers.ui.ManufacturerDetailViewModel
 import bi.vovota.mib.features.manufacturers.ui.ManufacturersViewModel
+import bi.vovota.mib.features.orders.data.OrderRepository
+import bi.vovota.mib.features.orders.ui.OrderDetailViewModel
+import bi.vovota.mib.features.orders.ui.OrdersViewModel
 import bi.vovota.mib.features.products.data.ProductRepository
 import bi.vovota.mib.features.products.ui.ProductDetailViewModel
 import bi.vovota.mib.features.products.ui.ProductsViewModel
@@ -39,8 +44,21 @@ val catalogModule = module {
     viewModel { ManufacturerDetailViewModel(get(), get()) }
 }
 
+val cartModule = module {
+    single { CartRepository(get()) }
+    viewModel { CartViewModel(get(), get()) }
+}
+
+val ordersModule = module {
+    single { OrderRepository(get()) }
+    viewModel { OrdersViewModel(get(), get()) }
+    viewModel { OrderDetailViewModel(get()) }
+}
+
 val appModules = listOf(
     coreModule,
     authModule,
-    catalogModule
+    catalogModule,
+    cartModule,
+    ordersModule
 )

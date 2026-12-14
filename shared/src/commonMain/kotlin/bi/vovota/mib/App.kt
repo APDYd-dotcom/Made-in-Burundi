@@ -18,6 +18,7 @@ import bi.vovota.mib.features.cart.ui.CartScreen
 import bi.vovota.mib.features.home.ui.HomeScreen
 import bi.vovota.mib.features.manufacturers.ui.ManufacturerDetailScreen
 import bi.vovota.mib.features.manufacturers.ui.ManufacturersScreen
+import bi.vovota.mib.features.orders.ui.OrderDetailScreen
 import bi.vovota.mib.features.orders.ui.OrdersScreen
 import bi.vovota.mib.features.products.ui.ProductDetailScreen
 import bi.vovota.mib.features.products.ui.ProductsScreen
@@ -113,10 +114,35 @@ fun App() {
                     )
                 }
                 composable(Screen.Cart.route) {
-                    CartScreen()
+                    CartScreen(
+                        onStartShopping = {
+                            navController.navigate(Screen.Home.route) {
+                                popUpTo(Screen.Home.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                        onProductClick = { slug -> navController.navigate(Screen.ProductDetail.createRoute(slug)) },
+                        onLoginClick = { navController.navigate(Screen.Login.route) }
+                    )
                 }
                 composable(Screen.Orders.route) {
-                    OrdersScreen()
+                    OrdersScreen(
+                        onOrderClick = { orderId -> navController.navigate(Screen.OrderDetail.createRoute(orderId)) },
+                        onLoginClick = { navController.navigate(Screen.Login.route) },
+                        onStartShopping = {
+                            navController.navigate(Screen.Home.route) {
+                                popUpTo(Screen.Home.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
+                composable(Screen.OrderDetail.route) { entry ->
+                    val orderId = entry.arguments?.getString("orderId")?.toIntOrNull() ?: 0
+                    OrderDetailScreen(
+                        orderId = orderId,
+                        onBack = { navController.popBackStack() }
+                    )
                 }
                 composable(Screen.Profile.route) {
                     val authRepository: AuthRepository = koinInject()
