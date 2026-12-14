@@ -46,7 +46,7 @@ val catalogModule = module {
 
 val cartModule = module {
     single { CartRepository(get()) }
-    viewModel { CartViewModel(get(), get()) }
+    viewModel { CartViewModel(get(), get(), get()) }
 }
 
 val orderModule = module {

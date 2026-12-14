@@ -16,6 +16,19 @@ data class OrderItem(
 )
 
 @Serializable
+data class OrderItemRequest(
+    val product: Int,
+    val quantity: Long
+)
+
+@Serializable
+data class CreateOrderRequest(
+    val items: List<OrderItemRequest>,
+    @SerialName("payment_method") val paymentMethod: String = "COD",
+    @SerialName("customer_notes") val customerNotes: String? = null
+)
+
+@Serializable
 data class Order(
     val id: Int,
     val items: List<OrderItem> = emptyList(),

@@ -136,7 +136,12 @@ fun App() {
                     CartScreen(
                         onStartShopping = { navigateToTab(Screen.Home.route) },
                         onProductClick = { slug -> navController.navigate(Screen.ProductDetail.createRoute(slug)) },
-                        onLoginClick = { navController.navigate(Screen.Login.route) }
+                        onLoginClick = { navController.navigate(Screen.Login.route) },
+                        onOrderCreated = { orderId ->
+                            navController.navigate(Screen.OrderDetail.createRoute(orderId)) {
+                                popUpTo(Screen.Cart.route) { inclusive = true }
+                            }
+                        }
                     )
                 }
                 composable(Screen.Orders.route) {

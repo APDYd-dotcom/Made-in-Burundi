@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,7 +60,7 @@ fun CartScreen(
     onStartShopping: () -> Unit = {},
     onProductClick: (String) -> Unit = {},
     onLoginClick: () -> Unit = {},
-    onNavigateToCheckout: () -> Unit = {},
+    onOrderCreated: (Int) -> Unit = {},
     viewModel: CartViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -74,9 +75,13 @@ fun CartScreen(
                 CartSummaryBar(
                     total = state.total,
                     isLoggedIn = state.isLoggedIn,
+                    isPlacingOrder = state.isPlacingOrder,
                     onOrderClick = {
                         if (state.isLoggedIn) {
-                            scope.launch { snackbarHostState.showSnackbar(Strings.checkoutComingSoon) }
+                            viewModel.placeOrder(
+                                onSuccess = { orderId -> onOrderCreated(orderId) },
+                                onError = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                            )
                         } else {
                             onLoginClick()
                         }
@@ -217,7 +222,7 @@ private fun CartItemRow(
 }
 
 @Composable
-private fun CartSummaryBar(total: Double, isLoggedIn: Boolean, onOrderClick: () -> Unit) {
+private fun CartSummaryBar(total: Double, isLoggedIn: Boolean, isPlacingOrder: Boolean, onOrderClick: () -> Unit) {
     Surface(shadowElevation = 8.dp, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(
@@ -241,10 +246,19 @@ private fun CartSummaryBar(total: Double, isLoggedIn: Boolean, onOrderClick: () 
             Spacer(Modifier.height(10.dp))
             Button(
                 onClick = onOrderClick,
+                enabled = !isPlacingOrder,
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (isLoggedIn) Strings.placeOrder else Strings.signInToOrder)
+                if (isPlacingOrder) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(if (isLoggedIn) Strings.placeOrder else Strings.signInToOrder)
+                }
             }
         }
     }
