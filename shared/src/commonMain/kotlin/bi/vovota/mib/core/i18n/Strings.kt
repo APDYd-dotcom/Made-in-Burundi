@@ -100,4 +100,49 @@ object Strings {
     // Errors
     val errorNetwork get() = get("No connection. Check your internet and try again.", "Pas de connexion. Vérifiez votre internet et réessayez.")
     val errorServer get() = get("The server had a problem. Please try again later.", "Le serveur a rencontré un problème. Veuillez réessayer plus tard.")
+
+    // Cart
+    val viewCart get() = get("View cart", "Voir le panier")
+    val addedToCart get() = get("Added to cart", "Ajouté au panier")
+    val checkoutComingSoon get() = get("Checkout is coming next", "La commande arrive bientôt")
+    val estimatedTotal get() = get("Estimated total", "Total estimé")
+    val removeLabel get() = get("Remove", "Retirer")
+    val decreaseQuantity get() = get("Decrease quantity", "Diminuer la quantité")
+    val increaseQuantity get() = get("Increase quantity", "Augmenter la quantité")
+    val signInToOrder get() = get("Sign in to place your order", "Connectez-vous pour commander")
+    val cartHint get() = get("Add products to start your order.", "Ajoutez des produits pour commencer votre commande.")
+    val deliveryFeeNote get() = get("Delivery fee is added when you place the order.", "Les frais de livraison sont ajoutés lors de la commande.")
+    fun itemsCount(count: Int): String = get(if (count == 1) "1 item" else "$count items", if (count == 1) "1 article" else "$count articles")
+
+    // Orders
+    val ordersEmptyTitle get() = get("No orders yet", "Aucune commande pour le moment")
+    val ordersEmptyHint get() = get("Your orders will appear here.", "Vos commandes apparaîtront ici.")
+    val signInToSeeOrders get() = get("Sign in to see your orders", "Connectez-vous pour voir vos commandes")
+    val orderDetails get() = get("Order details", "Détails de la commande")
+    val orderSummary get() = get("Summary", "Récapitulatif")
+    val subtotalLabel get() = get("Subtotal", "Sous-total")
+    val deliveryFeeLabel get() = get("Delivery fee", "Frais de livraison")
+    val discountLabel get() = get("Discount", "Réduction")
+    val totalLabel get() = get("Total", "Total")
+    val paymentLabel get() = get("Payment", "Paiement")
+    val paymentStatusLabel get() = get("Payment status", "Statut du paiement")
+    val notesLabel get() = get("Notes", "Notes")
+    val itemsLabel get() = get("Items", "Articles")
+    val orderDetailsTitle get() = get("Order Details", "Détails de la commande")
+    fun orderStatus(status: String?): String = when (status?.uppercase()) {
+        "PENDING" -> get("Pending", "En attente")
+        "CONFIRMED" -> get("Confirmed", "Confirmée")
+        "PROCESSING" -> get("Processing", "En préparation")
+        "SHIPPED" -> get("Shipped", "Expédiée")
+        "DELIVERED" -> get("Delivered", "Livrée")
+        "COMPLETED" -> get("Completed", "Terminée")
+        "CANCELLED", "CANCELED" -> get("Cancelled", "Annulée")
+        null, "" -> "-"
+        else -> status.lowercase().replaceFirstChar { it.uppercase() }
+    }
+    fun paymentMethodLabel(method: String?): String = when (method?.uppercase()) {
+        "COD", "CASH", "CASH_ON_DELIVERY" -> cashOnDelivery
+        null, "" -> "-"
+        else -> method.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
+    }
 }
