@@ -8,6 +8,7 @@ import bi.vovota.mib.features.auth.data.AuthRepository
 import bi.vovota.mib.features.cart.data.CartItem
 import bi.vovota.mib.features.cart.data.CartRepository
 import bi.vovota.mib.features.cart.data.lineTotal
+import bi.vovota.mib.features.orders.data.AddressRepository
 import bi.vovota.mib.features.orders.data.OrderItemRequest
 import bi.vovota.mib.features.orders.data.OrderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +28,8 @@ data class CartUiState(
 class CartViewModel(
     private val cartRepository: CartRepository,
     authRepository: AuthRepository,
-    private val orderRepository: OrderRepository
+    private val orderRepository: OrderRepository,
+    private val addressRepository: AddressRepository
 ) : ViewModel() {
 
     private val _isPlacingOrder = MutableStateFlow(false)
@@ -63,8 +65,9 @@ class CartViewModel(
 
         viewModelScope.launch {
             _isPlacingOrder.value = true
+            val addressId = addressRepository.getOrCreateDefaultAddressId()
             val requestItems = items.map { OrderItemRequest(productId = it.productId, quantity = it.quantity) }
-            when (val result = orderRepository.createOrder(requestItems, customerNotes)) {
+            when (val result = orderRepository.createOrder(requestItems, addressId, customerNotes)) {
                 is NetworkResult.Success -> {
                     _isPlacingOrder.value = false
                     cartRepository.clear()

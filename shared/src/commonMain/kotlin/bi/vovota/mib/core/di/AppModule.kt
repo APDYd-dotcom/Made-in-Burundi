@@ -12,6 +12,7 @@ import bi.vovota.mib.features.home.ui.HomeViewModel
 import bi.vovota.mib.features.manufacturers.data.ManufacturerRepository
 import bi.vovota.mib.features.manufacturers.ui.ManufacturerDetailViewModel
 import bi.vovota.mib.features.manufacturers.ui.ManufacturersViewModel
+import bi.vovota.mib.features.orders.data.AddressRepository
 import bi.vovota.mib.features.orders.data.OrderRepository
 import bi.vovota.mib.features.orders.ui.OrderDetailViewModel
 import bi.vovota.mib.features.orders.ui.OrdersViewModel
@@ -46,10 +47,11 @@ val catalogModule = module {
 
 val cartModule = module {
     single { CartRepository(get()) }
-    viewModel { CartViewModel(get(), get(), get()) }
+    viewModel { CartViewModel(get(), get(), get(), get()) }
 }
 
 val orderModule = module {
+    single { AddressRepository(get()) }
     single { OrderRepository(get()) }
     viewModel { OrdersViewModel(get(), get()) }
     viewModel { OrderDetailViewModel(get()) }

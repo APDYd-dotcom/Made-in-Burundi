@@ -25,12 +25,14 @@ class OrderRepository(private val client: HttpClient) {
         client.getJson("/api/orders/$id/").toItem<Order>()
     }
 
-    suspend fun createOrder(items: List<OrderItemRequest>, customerNotes: String? = null): NetworkResult<Order> = apiCall("/api/orders/") {
+    suspend fun createOrder(items: List<OrderItemRequest>, addressId: Int? = null, customerNotes: String? = null): NetworkResult<Order> = apiCall("/api/orders/") {
         val response = client.post("/api/orders/") {
             contentType(ContentType.Application.Json)
-            setBody(CreateOrderRequest(items = items, customerNotes = customerNotes))
+            setBody(CreateOrderRequest(addressId = addressId, items = items, customerNotes = customerNotes))
         }
-        if (!response.status.isSuccess()) throw ApiStatusException(response.status.value)
+        if (!response.status.isSuccess()) {
+            throw ApiStatusException(response.status.value, response.bodyAsText())
+        }
         AppJson.parseToJsonElement(response.bodyAsText()).toItem<Order>()
     }
 }

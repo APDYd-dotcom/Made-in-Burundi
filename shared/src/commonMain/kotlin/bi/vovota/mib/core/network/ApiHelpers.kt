@@ -16,7 +16,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.serializer
 
-class ApiStatusException(val statusCode: Int) : Exception("HTTP $statusCode")
+class ApiStatusException(val statusCode: Int, val errorBody: String? = null) : Exception("HTTP $statusCode: $errorBody")
 
 val AppJson = Json {
     ignoreUnknownKeys = true
@@ -31,7 +31,7 @@ suspend fun HttpClient.getJson(path: String, params: Map<String, String?> = empt
             if (!value.isNullOrBlank()) parameter(key, value)
         }
     }
-    if (!response.status.isSuccess()) throw ApiStatusException(response.status.value)
+    if (!response.status.isSuccess()) throw ApiStatusException(response.status.value, response.bodyAsText())
     return AppJson.parseToJsonElement(response.bodyAsText())
 }
 
@@ -53,8 +53,9 @@ suspend fun <T> apiCall(endpoint: String, block: suspend () -> T): NetworkResult
     } catch (e: CancellationException) {
         throw e
     } catch (e: ApiStatusException) {
-        Napier.e("API $endpoint failed: HTTP ${e.statusCode}")
-        NetworkResult.Error("Server error (${e.statusCode})", e.statusCode)
+        Napier.e("API $endpoint failed: HTTP ${e.statusCode} - ${e.errorBody}")
+        val msg = e.errorBody?.takeIf { it.isNotBlank() } ?: "Server error (${e.statusCode})"
+        NetworkResult.Error(msg, e.statusCode)
     } catch (e: Exception) {
         Napier.e("API $endpoint failed: ${e::class.simpleName} - ${e.message}")
         NetworkResult.Error(e.message ?: "Network error")
