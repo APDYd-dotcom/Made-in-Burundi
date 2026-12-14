@@ -63,7 +63,7 @@ class CartViewModel(
 
         viewModelScope.launch {
             _isPlacingOrder.value = true
-            val requestItems = items.map { OrderItemRequest(product = it.productId, quantity = it.quantity) }
+            val requestItems = items.map { OrderItemRequest(productId = it.productId, quantity = it.quantity) }
             when (val result = orderRepository.createOrder(requestItems, customerNotes)) {
                 is NetworkResult.Success -> {
                     _isPlacingOrder.value = false

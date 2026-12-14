@@ -28,7 +28,7 @@ class OrderRepository(private val client: HttpClient) {
     suspend fun createOrder(items: List<OrderItemRequest>, customerNotes: String? = null): NetworkResult<Order> = apiCall("/api/orders/") {
         val response = client.post("/api/orders/") {
             contentType(ContentType.Application.Json)
-            setBody(CreateOrderRequest(items = items, paymentMethod = "COD", customerNotes = customerNotes))
+            setBody(CreateOrderRequest(items = items, customerNotes = customerNotes))
         }
         if (!response.status.isSuccess()) throw ApiStatusException(response.status.value)
         AppJson.parseToJsonElement(response.bodyAsText()).toItem<Order>()

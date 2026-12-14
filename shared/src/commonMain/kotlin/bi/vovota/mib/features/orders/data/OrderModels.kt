@@ -17,14 +17,14 @@ data class OrderItem(
 
 @Serializable
 data class OrderItemRequest(
-    val product: Int,
+    @SerialName("product_id") val productId: Int,
     val quantity: Long
 )
 
 @Serializable
 data class CreateOrderRequest(
+    @SerialName("address_id") val addressId: Int? = null,
     val items: List<OrderItemRequest>,
-    @SerialName("payment_method") val paymentMethod: String = "COD",
     @SerialName("customer_notes") val customerNotes: String? = null
 )
 
