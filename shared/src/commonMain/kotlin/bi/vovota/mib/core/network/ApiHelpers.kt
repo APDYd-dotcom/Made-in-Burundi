@@ -6,6 +6,12 @@ import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.request.url
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.contentType
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
@@ -30,6 +36,18 @@ suspend fun HttpClient.getJson(path: String, params: Map<String, String?> = empt
         params.forEach { (key, value) ->
             if (!value.isNullOrBlank()) parameter(key, value)
         }
+    }
+    if (!response.status.isSuccess()) throw ApiStatusException(response.status.value, response.bodyAsText())
+    return AppJson.parseToJsonElement(response.bodyAsText())
+}
+
+/** Sends [body] as JSON with [method] (POST, PATCH...) and returns the parsed answer. */
+suspend inline fun <reified B : Any> HttpClient.sendJson(method: HttpMethod, path: String, body: B): JsonElement {
+    val response = request {
+        this.method = method
+        url(path)
+        contentType(ContentType.Application.Json)
+        setBody(body)
     }
     if (!response.status.isSuccess()) throw ApiStatusException(response.status.value, response.bodyAsText())
     return AppJson.parseToJsonElement(response.bodyAsText())

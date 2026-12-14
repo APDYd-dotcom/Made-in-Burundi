@@ -20,13 +20,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -34,7 +32,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,6 +57,7 @@ import bi.vovota.mib.features.products.data.galleryUrls
 import bi.vovota.mib.features.products.data.unitSuffix
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import bi.vovota.mib.core.ui.MibTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,20 +76,7 @@ fun ProductDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = product?.name.orEmpty(),
-                        maxLines = 1,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.backDescription)
-                    }
-                }
-            )
+            MibTopBar(title = product?.name.orEmpty(), onBack = onBack)
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {

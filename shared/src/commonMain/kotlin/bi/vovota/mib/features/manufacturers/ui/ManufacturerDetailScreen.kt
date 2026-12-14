@@ -18,15 +18,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,6 +45,7 @@ import bi.vovota.mib.features.manufacturers.data.Manufacturer
 import bi.vovota.mib.features.manufacturers.data.logoUrl
 import bi.vovota.mib.features.products.ui.ProductCard
 import org.koin.compose.viewmodel.koinViewModel
+import bi.vovota.mib.core.ui.MibTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,14 +61,7 @@ fun ManufacturerDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(manufacturer?.name.orEmpty(), maxLines = 1, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.backDescription)
-                    }
-                }
-            )
+            MibTopBar(title = manufacturer?.name.orEmpty(), onBack = onBack)
         }
     ) { padding ->
         val error = state.errorMessage

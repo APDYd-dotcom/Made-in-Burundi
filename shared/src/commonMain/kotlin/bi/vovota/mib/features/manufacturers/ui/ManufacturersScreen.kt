@@ -11,8 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,6 +24,7 @@ import bi.vovota.mib.core.ui.EmptyView
 import bi.vovota.mib.core.ui.ErrorView
 import bi.vovota.mib.core.ui.ShimmerBox
 import org.koin.compose.viewmodel.koinViewModel
+import bi.vovota.mib.core.ui.MibTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,7 +36,7 @@ fun ManufacturersScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(Strings.navManufacturers, fontWeight = FontWeight.Bold) })
+            MibTopBar(title = Strings.navManufacturers)
         }
     ) { padding ->
         val error = state.errorMessage

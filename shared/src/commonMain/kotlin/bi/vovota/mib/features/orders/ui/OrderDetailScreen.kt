@@ -11,18 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,6 +37,7 @@ import bi.vovota.mib.features.orders.data.Order
 import bi.vovota.mib.features.orders.data.OrderItem
 import bi.vovota.mib.features.orders.data.toDisplayDate
 import org.koin.compose.viewmodel.koinViewModel
+import bi.vovota.mib.core.ui.MibTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,14 +52,7 @@ fun OrderDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(order?.orderNumber?.ifBlank { null } ?: Strings.orderDetails, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.backDescription)
-                    }
-                }
-            )
+            MibTopBar(title = order?.orderNumber?.ifBlank { null } ?: Strings.orderDetails, onBack = onBack)
         }
     ) { padding ->
         val error = state.errorMessage

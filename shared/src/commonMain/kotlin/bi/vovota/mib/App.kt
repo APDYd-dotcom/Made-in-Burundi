@@ -25,6 +25,7 @@ import bi.vovota.mib.features.products.ui.ProductDetailScreen
 import bi.vovota.mib.features.products.ui.ProductsScreen
 import bi.vovota.mib.features.profile.ui.ProfileScreen
 import bi.vovota.mib.navigation.BottomNavItem
+import bi.vovota.mib.navigation.MibBottomBar
 import bi.vovota.mib.navigation.Screen
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
@@ -65,40 +66,11 @@ fun App() {
             modifier = Modifier.fillMaxSize(),
             bottomBar = {
                 if (showBottomBar) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ) {
-                        BottomNavItem.items.forEach { item ->
-                            val selected = currentRoute == item.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    if (currentRoute != item.route) {
-                                        navController.navigate(item.route) {
-                                            navController.graph.findStartDestination().route?.let { startRoute ->
-                                                popUpTo(startRoute) {
-                                                    saveState = true
-                                                }
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                },
-                                icon = {
-                                    if (item.route == Screen.Cart.route && cartItems.isNotEmpty()) {
-                                        BadgedBox(badge = { Badge { Text(cartItems.size.toString()) } }) {
-                                            Icon(imageVector = item.icon, contentDescription = item.title())
-                                        }
-                                    } else {
-                                        Icon(imageVector = item.icon, contentDescription = item.title())
-                                    }
-                                },
-                                label = { Text(item.title()) }
-                            )
-                        }
-                    }
+                    MibBottomBar(
+                        currentRoute = currentRoute,
+                        cartCount = cartItems.size,
+                        onTabClick = { item -> if (currentRoute != item.route) navigateToTab(item.route) }
+                    )
                 }
             }
         ) { paddingValues ->

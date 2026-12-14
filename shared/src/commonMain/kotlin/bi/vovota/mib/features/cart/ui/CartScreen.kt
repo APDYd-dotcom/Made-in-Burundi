@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
@@ -32,12 +33,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,8 +52,11 @@ import bi.vovota.mib.core.theme.BurundiGreenPrimary
 import bi.vovota.mib.core.ui.RemoteImage
 import bi.vovota.mib.features.cart.data.CartItem
 import bi.vovota.mib.features.cart.data.lineTotal
-import kotlinx.coroutines.launch
+import bi.vovota.mib.features.orders.data.Address
+import bi.vovota.mib.features.orders.data.summary
+import bi.vovota.mib.features.orders.ui.AddressFormDialog
 import org.koin.compose.viewmodel.koinViewModel
+import bi.vovota.mib.core.ui.MibTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,26 +69,41 @@ fun CartScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val checkout = state.checkout
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is CartEvent.OrderCreated -> onOrderCreated(event.orderId)
+                is CartEvent.Error -> snackbarHostState.showSnackbar(event.message)
+            }
+        }
+    }
+
+    if (checkout.isAddressFormOpen) {
+        AddressFormDialog(
+            initial = remember { viewModel.addressFormDefaults() },
+            isSaving = checkout.isSavingAddress || checkout.isPlacingOrder,
+            confirmLabel = if (checkout.address == null) Strings.saveAndOrder else Strings.save,
+            onSave = viewModel::saveAddress,
+            onDismiss = viewModel::closeAddressForm
+        )
+    }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(Strings.navCart, fontWeight = FontWeight.Bold) }) },
+        topBar = { MibTopBar(title = Strings.navCart) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (state.items.isNotEmpty()) {
                 CartSummaryBar(
                     total = state.total,
                     isLoggedIn = state.isLoggedIn,
-                    isPlacingOrder = state.isPlacingOrder,
+                    address = checkout.address,
+                    isLoadingAddress = checkout.isLoadingAddress,
+                    isPlacingOrder = checkout.isPlacingOrder,
+                    onAddressClick = viewModel::openAddressForm,
                     onOrderClick = {
-                        if (state.isLoggedIn) {
-                            viewModel.placeOrder(
-                                onSuccess = { orderId -> onOrderCreated(orderId) },
-                                onError = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
-                            )
-                        } else {
-                            onLoginClick()
-                        }
+                        if (state.isLoggedIn) viewModel.placeOrder() else onLoginClick()
                     }
                 )
             }
@@ -222,9 +241,21 @@ private fun CartItemRow(
 }
 
 @Composable
-private fun CartSummaryBar(total: Double, isLoggedIn: Boolean, isPlacingOrder: Boolean, onOrderClick: () -> Unit) {
+private fun CartSummaryBar(
+    total: Double,
+    isLoggedIn: Boolean,
+    address: Address?,
+    isLoadingAddress: Boolean,
+    isPlacingOrder: Boolean,
+    onAddressClick: () -> Unit,
+    onOrderClick: () -> Unit
+) {
     Surface(shadowElevation = 8.dp, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            if (isLoggedIn) {
+                DeliveryAddressRow(address = address, isLoading = isLoadingAddress, onClick = onAddressClick)
+                Spacer(Modifier.height(8.dp))
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -260,6 +291,39 @@ private fun CartSummaryBar(total: Double, isLoggedIn: Boolean, isPlacingOrder: B
                     Text(if (isLoggedIn) Strings.placeOrder else Strings.signInToOrder)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DeliveryAddressRow(address: Address?, isLoading: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Default.LocationOn,
+            contentDescription = null,
+            tint = BurundiGreenPrimary,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(Strings.deliveryAddress, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            when {
+                address != null -> {
+                    Text(
+                        text = listOf(address.recipientName, address.phoneNumber).filter { it.isNotBlank() }.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(address.summary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                isLoading -> Text(Strings.loading, style = MaterialTheme.typography.bodySmall)
+                else -> Text(Strings.noAddressYet, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (!isLoading) {
+            TextButton(onClick = onClick) { Text(if (address == null) Strings.addAddress else Strings.changeLabel) }
         }
     }
 }

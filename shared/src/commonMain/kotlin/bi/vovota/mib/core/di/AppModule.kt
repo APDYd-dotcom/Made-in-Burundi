@@ -13,12 +13,15 @@ import bi.vovota.mib.features.manufacturers.data.ManufacturerRepository
 import bi.vovota.mib.features.manufacturers.ui.ManufacturerDetailViewModel
 import bi.vovota.mib.features.manufacturers.ui.ManufacturersViewModel
 import bi.vovota.mib.features.orders.data.AddressRepository
+import bi.vovota.mib.features.orders.data.LocationRepository
 import bi.vovota.mib.features.orders.data.OrderRepository
 import bi.vovota.mib.features.orders.ui.OrderDetailViewModel
 import bi.vovota.mib.features.orders.ui.OrdersViewModel
 import bi.vovota.mib.features.products.data.ProductRepository
 import bi.vovota.mib.features.products.ui.ProductDetailViewModel
 import bi.vovota.mib.features.products.ui.ProductsViewModel
+import bi.vovota.mib.features.profile.data.ProfileRepository
+import bi.vovota.mib.features.profile.ui.ProfileViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -47,14 +50,20 @@ val catalogModule = module {
 
 val cartModule = module {
     single { CartRepository(get()) }
-    viewModel { CartViewModel(get(), get(), get(), get()) }
+    viewModel { CartViewModel(get(), get(), get(), get(), get()) }
 }
 
 val orderModule = module {
     single { AddressRepository(get()) }
+    single { LocationRepository() }
     single { OrderRepository(get()) }
     viewModel { OrdersViewModel(get(), get()) }
     viewModel { OrderDetailViewModel(get()) }
+}
+
+val profileModule = module {
+    single { ProfileRepository(get(), get()) }
+    viewModel { ProfileViewModel(get(), get(), get()) }
 }
 
 val appModules = listOf(
@@ -62,5 +71,6 @@ val appModules = listOf(
     authModule,
     catalogModule,
     cartModule,
-    orderModule
+    orderModule,
+    profileModule
 )

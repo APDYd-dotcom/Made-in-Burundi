@@ -1,63 +1,82 @@
 package bi.vovota.mib.features.orders.data
 
-import bi.vovota.mib.core.network.ApiStatusException
-import bi.vovota.mib.core.network.AppJson
 import bi.vovota.mib.core.network.NetworkResult
 import bi.vovota.mib.core.network.apiCall
 import bi.vovota.mib.core.network.getJson
+import bi.vovota.mib.core.network.sendJson
 import bi.vovota.mib.core.network.toItem
 import bi.vovota.mib.core.network.toItemList
 import io.ktor.client.HttpClient
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import io.ktor.http.isSuccess
+import io.ktor.http.HttpMethod
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/** Delivery address, as returned by GET /api/addresses/. */
 @Serializable
 data class Address(
     val id: Int,
-    val street: String? = null,
-    val city: String? = null,
-    val phone: String? = null,
-    @SerialName("is_default") val isDefault: Boolean? = false
+    val label: String = "",
+    @SerialName("recipient_name") val recipientName: String = "",
+    @SerialName("phone_number") val phoneNumber: String = "",
+    val province: String = "",
+    val commune: String = "",
+    val zone: String = "",
+    val colline: String = "",
+    val details: String = "",
+    @SerialName("is_default") val isDefault: Boolean = false
 )
 
+/** Body for POST /api/addresses/ and PUT /api/addresses/{id}/. Required: recipient, phone, province, commune. */
 @Serializable
-data class CreateAddressRequest(
-    val street: String = "Bujumbura",
-    val city: String = "Bujumbura",
-    val phone: String = ""
+data class AddressInput(
+    val label: String = "",
+    @SerialName("recipient_name") val recipientName: String,
+    @SerialName("phone_number") val phoneNumber: String,
+    val province: String,
+    val commune: String,
+    val zone: String = "",
+    val colline: String = "",
+    val details: String = "",
+    @SerialName("is_default") val isDefault: Boolean = true
+) {
+    val isComplete: Boolean
+        get() = listOf(recipientName, phoneNumber, province, commune).all { it.isNotBlank() }
+}
+
+fun Address.toInput() = AddressInput(
+    label = label,
+    recipientName = recipientName,
+    phoneNumber = phoneNumber,
+    province = province,
+    commune = commune,
+    zone = zone,
+    colline = colline,
+    details = details,
+    isDefault = isDefault
 )
+
+/** One-line location, e.g. "Rohero, Mukaza, Bujumbura Mairie". */
+val Address.summary: String
+    get() = listOf(colline, zone, commune, province).filter { it.isNotBlank() }.joinToString(", ")
 
 class AddressRepository(private val client: HttpClient) {
+
     suspend fun getAddresses(): NetworkResult<List<Address>> = apiCall("/api/addresses/") {
         client.getJson("/api/addresses/").toItemList<Address>()
     }
 
-    suspend fun createAddress(street: String = "Bujumbura", city: String = "Bujumbura", phone: String = ""): NetworkResult<Address> = apiCall("/api/addresses/") {
-        val response = client.post("/api/addresses/") {
-            contentType(ContentType.Application.Json)
-            setBody(CreateAddressRequest(street, city, phone))
-        }
-        if (!response.status.isSuccess()) {
-            throw ApiStatusException(response.status.value, response.bodyAsText())
-        }
-        AppJson.parseToJsonElement(response.bodyAsText()).toItem<Address>()
+    suspend fun createAddress(input: AddressInput): NetworkResult<Address> = apiCall("/api/addresses/") {
+        client.sendJson(HttpMethod.Post, "/api/addresses/", input).toItem<Address>()
     }
 
-    suspend fun getOrCreateDefaultAddressId(): Int? {
-        val addressesResult = getAddresses()
-        if (addressesResult is NetworkResult.Success && addressesResult.data.isNotEmpty()) {
-            return addressesResult.data.first().id
-        }
-        val createResult = createAddress()
-        if (createResult is NetworkResult.Success) {
-            return createResult.data.id
-        }
-        return null
+    suspend fun updateAddress(id: Int, input: AddressInput): NetworkResult<Address> = apiCall("/api/addresses/$id/") {
+        client.sendJson(HttpMethod.Put, "/api/addresses/$id/", input).toItem<Address>()
+    }
+
+    /** The address marked as default, else the first one, else null (user has none yet). */
+    suspend fun getDefaultAddress(): NetworkResult<Address?> = when (val result = getAddresses()) {
+        is NetworkResult.Success -> NetworkResult.Success(result.data.firstOrNull { it.isDefault } ?: result.data.firstOrNull())
+        is NetworkResult.Error -> result
+        NetworkResult.Loading -> NetworkResult.Loading
     }
 }

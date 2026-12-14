@@ -24,8 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,10 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import bi.vovota.mib.core.i18n.Strings
-import bi.vovota.mib.core.theme.BurundiGreenPrimary
-import bi.vovota.mib.core.theme.BurundiRedAccent
 import bi.vovota.mib.core.ui.CenteredBox
 import bi.vovota.mib.core.ui.EmptyView
 import bi.vovota.mib.core.ui.ErrorView
@@ -47,6 +42,12 @@ import bi.vovota.mib.features.manufacturers.ui.ManufacturerCard
 import bi.vovota.mib.features.products.data.Product
 import bi.vovota.mib.features.products.ui.ProductCard
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import mib.shared.generated.resources.Res
+import mib.shared.generated.resources.logo_made_in_burundi
+import org.jetbrains.compose.resources.painterResource
+import bi.vovota.mib.core.ui.MibTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,14 +64,15 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("MADE IN ", fontWeight = FontWeight.Bold, color = BurundiRedAccent, fontSize = 18.sp)
-                        Text("BURUNDI", fontWeight = FontWeight.Black, color = BurundiGreenPrimary, fontSize = 18.sp)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+            MibTopBar(
+                content = {
+                    Image(
+                        painter = painterResource(Res.drawable.logo_made_in_burundi),
+                        contentDescription = Strings.appName,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.height(52.dp)
+                    )
+                }
             )
         }
     ) { padding ->

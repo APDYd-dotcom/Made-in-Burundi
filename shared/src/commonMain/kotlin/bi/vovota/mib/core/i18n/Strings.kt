@@ -18,6 +18,8 @@ object Strings {
     // Navigation Tabs
     val navHome get() = get("Home", "Accueil")
     val navManufacturers get() = get("Manufacturers", "Fabricants")
+    /** Bottom-bar label: short enough for one line. */
+    val navManufacturersShort get() = get("Makers", "Fabricants")
     val navCart get() = get("Cart", "Panier")
     val navOrders get() = get("Orders", "Commandes")
     val navProfile get() = get("Profile", "Profil")
@@ -129,10 +131,57 @@ object Strings {
     val notesLabel get() = get("Notes", "Notes")
     val itemsLabel get() = get("Items", "Articles")
     val orderDetailsTitle get() = get("Order Details", "Détails de la commande")
+
+    // Delivery address
+    val deliveryAddress get() = get("Delivery address", "Adresse de livraison")
+    val noAddressYet get() = get("No delivery address yet", "Pas encore d'adresse de livraison")
+    val addAddress get() = get("Add address", "Ajouter une adresse")
+    val changeLabel get() = get("Change", "Modifier")
+    val addressLabelField get() = get("Label (e.g. Shop, Home)", "Libellé (ex. Boutique, Maison)")
+    val recipientName get() = get("Recipient name", "Nom du destinataire")
+    val phoneNumber get() = get("Phone number", "Numéro de téléphone")
+    val province get() = get("Province", "Province")
+    val commune get() = get("Commune", "Commune")
+    val zone get() = get("Zone", "Zone")
+    val colline get() = get("Colline / Quarter", "Colline / Quartier")
+    val addressDetails get() = get("Directions (landmark, street...)", "Indications (repère, rue...)")
+    val requiredFieldsHint get() = get("Fields marked * are required", "Les champs marqués * sont obligatoires")
+    val defaultAddress get() = get("Default address", "Adresse par défaut")
+    val myAddresses get() = get("My addresses", "Mes adresses")
+    val editLabel get() = get("Edit", "Modifier")
+    val emailLabel get() = get("Email", "E-mail")
+    val typeToSearch get() = get("Type to search", "Tapez pour chercher")
+    val noMatch get() = get("No match", "Aucun résultat")
+    val locationsCredit get() = get(
+        "Place names: burundi-map by Blixy4, CC BY 3.0 IGO",
+        "Noms des lieux : burundi-map par Blixy4, CC BY 3.0 IGO"
+    )
+    val requiredField get() = get("Required", "Obligatoire")
+    val save get() = get("Save", "Enregistrer")
+    val saveAndOrder get() = get("Save and order", "Enregistrer et commander")
+    val cancel get() = get("Cancel", "Annuler")
+
+    // Profile
+    val editProfile get() = get("Edit profile", "Modifier le profil")
+    val personalInfo get() = get("Personal information", "Informations personnelles")
+    val firstName get() = get("First name", "Prénom")
+    val lastName get() = get("Last name", "Nom")
+    val clientTypeLabel get() = get("I buy as", "J'achète en tant que")
+    val clientIndividual get() = get("Individual", "Particulier")
+    val clientBusiness get() = get("Business", "Entreprise")
+    val businessInfo get() = get("Business information", "Informations de l'entreprise")
+    val businessName get() = get("Business name", "Nom de l'entreprise")
+    val businessRegistration get() = get("Registration number (RC)", "Numéro du registre de commerce (RC)")
+    val taxNumber get() = get("Tax number (NIF)", "Numéro d'identification fiscale (NIF)")
+    val profileSaved get() = get("Profile saved", "Profil enregistré")
+    val profileLoadFailed get() = get("Could not load your profile", "Impossible de charger votre profil")
+
     fun orderStatus(status: String?): String = when (status?.uppercase()) {
         "PENDING" -> get("Pending", "En attente")
         "CONFIRMED" -> get("Confirmed", "Confirmée")
         "PROCESSING" -> get("Processing", "En préparation")
+        "READY" -> get("Ready", "Prête")
+        "OUT_FOR_DELIVERY" -> get("Out for delivery", "En cours de livraison")
         "SHIPPED" -> get("Shipped", "Expédiée")
         "DELIVERED" -> get("Delivered", "Livrée")
         "COMPLETED" -> get("Completed", "Terminée")

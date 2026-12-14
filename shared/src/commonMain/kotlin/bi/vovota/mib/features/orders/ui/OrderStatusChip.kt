@@ -17,7 +17,7 @@ import bi.vovota.mib.core.theme.TextSecondary
 
 private fun statusColor(status: String?): Color = when (status?.uppercase()) {
     "PENDING" -> Color(0xFFB26A00)
-    "CONFIRMED", "PROCESSING", "SHIPPED" -> Color(0xFF1A5FB4)
+    "CONFIRMED", "PROCESSING", "READY", "OUT_FOR_DELIVERY", "SHIPPED" -> Color(0xFF1A5FB4)
     "DELIVERED", "COMPLETED" -> BurundiGreenPrimary
     "CANCELLED", "CANCELED" -> BurundiRedAccent
     else -> TextSecondary

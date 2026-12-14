@@ -23,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,6 +42,7 @@ import bi.vovota.mib.core.ui.ShimmerBox
 import bi.vovota.mib.features.orders.data.Order
 import bi.vovota.mib.features.orders.data.toDisplayDate
 import org.koin.compose.viewmodel.koinViewModel
+import bi.vovota.mib.core.ui.MibTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,7 +56,7 @@ fun OrdersScreen(
     val state by viewModel.state.collectAsState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(Strings.navOrders, fontWeight = FontWeight.Bold) }) }
+        topBar = { MibTopBar(title = Strings.navOrders) }
     ) { padding ->
         val error = state.errorMessage
         when {
