@@ -14,6 +14,7 @@ import bi.vovota.mib.core.storage.StorageManager
 import bi.vovota.mib.core.theme.MibTheme
 import bi.vovota.mib.features.auth.data.AuthRepository
 import bi.vovota.mib.features.auth.ui.LoginScreen
+import bi.vovota.mib.features.cart.data.CartRepository
 import bi.vovota.mib.features.cart.ui.CartScreen
 import bi.vovota.mib.features.home.ui.HomeScreen
 import bi.vovota.mib.features.manufacturers.ui.ManufacturerDetailScreen
@@ -45,6 +46,21 @@ fun App() {
 
         val showBottomBar = BottomNavItem.items.any { it.route == currentRoute }
 
+        // Number of different products in the cart (badge on the Cart tab).
+        val cartRepository: CartRepository = koinInject()
+        val cartItems by cartRepository.items.collectAsState()
+
+        // Same behavior as tapping a tab of the bottom bar.
+        fun navigateToTab(route: String) {
+            navController.navigate(route) {
+                navController.graph.findStartDestination().route?.let { startRoute ->
+                    popUpTo(startRoute) { saveState = true }
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             bottomBar = {
@@ -71,10 +87,13 @@ fun App() {
                                     }
                                 },
                                 icon = {
-                                    Icon(
-                                        imageVector = item.icon,
-                                        contentDescription = item.title()
-                                    )
+                                    if (item.route == Screen.Cart.route && cartItems.isNotEmpty()) {
+                                        BadgedBox(badge = { Badge { Text(cartItems.size.toString()) } }) {
+                                            Icon(imageVector = item.icon, contentDescription = item.title())
+                                        }
+                                    } else {
+                                        Icon(imageVector = item.icon, contentDescription = item.title())
+                                    }
                                 },
                                 label = { Text(item.title()) }
                             )
@@ -115,32 +134,21 @@ fun App() {
                 }
                 composable(Screen.Cart.route) {
                     CartScreen(
-                        onStartShopping = {
-                            navController.navigate(Screen.Home.route) {
-                                popUpTo(Screen.Home.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        },
+                        onStartShopping = { navigateToTab(Screen.Home.route) },
                         onProductClick = { slug -> navController.navigate(Screen.ProductDetail.createRoute(slug)) },
                         onLoginClick = { navController.navigate(Screen.Login.route) }
                     )
                 }
                 composable(Screen.Orders.route) {
                     OrdersScreen(
-                        onOrderClick = { orderId -> navController.navigate(Screen.OrderDetail.createRoute(orderId)) },
+                        onOrderClick = { id -> navController.navigate(Screen.OrderDetail.createRoute(id)) },
                         onLoginClick = { navController.navigate(Screen.Login.route) },
-                        onStartShopping = {
-                            navController.navigate(Screen.Home.route) {
-                                popUpTo(Screen.Home.route) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
+                        onStartShopping = { navigateToTab(Screen.Home.route) }
                     )
                 }
                 composable(Screen.OrderDetail.route) { entry ->
-                    val orderId = entry.arguments?.getString("orderId")?.toIntOrNull() ?: 0
                     OrderDetailScreen(
-                        orderId = orderId,
+                        orderId = entry.arguments?.getString("id")?.toIntOrNull() ?: 0,
                         onBack = { navController.popBackStack() }
                     )
                 }
@@ -172,7 +180,8 @@ fun App() {
                         onBack = { navController.popBackStack() },
                         onManufacturerClick = { slug ->
                             navController.navigate(Screen.ManufacturerDetail.createRoute(slug))
-                        }
+                        },
+                        onViewCart = { navigateToTab(Screen.Cart.route) }
                     )
                 }
                 composable(Screen.ManufacturerDetail.route) { entry ->

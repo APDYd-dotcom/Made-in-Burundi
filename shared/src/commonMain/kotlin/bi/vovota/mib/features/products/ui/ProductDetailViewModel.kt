@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bi.vovota.mib.core.network.NetworkResult
 import bi.vovota.mib.core.network.toFriendlyMessage
+import bi.vovota.mib.features.cart.data.CartRepository
 import bi.vovota.mib.features.manufacturers.data.Manufacturer
 import bi.vovota.mib.features.manufacturers.data.ManufacturerRepository
 import bi.vovota.mib.features.products.data.Product
@@ -23,13 +24,18 @@ data class ProductDetailUiState(
 
 class ProductDetailViewModel(
     private val productRepository: ProductRepository,
-    private val manufacturerRepository: ManufacturerRepository
+    private val manufacturerRepository: ManufacturerRepository,
+    private val cartRepository: CartRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProductDetailUiState())
     val state: StateFlow<ProductDetailUiState> = _state.asStateFlow()
 
     private var loadedSlug: String? = null
+
+    fun addToCart() {
+        _state.value.product?.let { cartRepository.add(it) }
+    }
 
     fun load(slug: String, force: Boolean = false) {
         if (!force && loadedSlug == slug) return

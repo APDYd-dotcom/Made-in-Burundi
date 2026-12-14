@@ -16,8 +16,8 @@ sealed class Screen(val route: String) {
         fun createRoute(categoryId: Int = 0, manufacturerId: Int = 0, featured: Boolean = false) =
             "products/$categoryId/$manufacturerId/$featured"
     }
-    object OrderDetail : Screen("order/{orderId}") {
-        fun createRoute(orderId: Int) = "order/$orderId"
+    object OrderDetail : Screen("order/{id}") {
+        fun createRoute(id: Int) = "order/$id"
     }
     object Login : Screen("login")
     object Checkout : Screen("checkout")

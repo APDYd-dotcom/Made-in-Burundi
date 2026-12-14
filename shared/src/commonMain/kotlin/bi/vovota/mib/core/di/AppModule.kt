@@ -39,7 +39,7 @@ val catalogModule = module {
 
     viewModel { HomeViewModel(get(), get()) }
     viewModel { ProductsViewModel(get()) }
-    viewModel { ProductDetailViewModel(get(), get()) }
+    viewModel { ProductDetailViewModel(get(), get(), get()) }
     viewModel { ManufacturersViewModel(get()) }
     viewModel { ManufacturerDetailViewModel(get(), get()) }
 }
@@ -49,7 +49,7 @@ val cartModule = module {
     viewModel { CartViewModel(get(), get()) }
 }
 
-val ordersModule = module {
+val orderModule = module {
     single { OrderRepository(get()) }
     viewModel { OrdersViewModel(get(), get()) }
     viewModel { OrderDetailViewModel(get()) }
@@ -60,5 +60,5 @@ val appModules = listOf(
     authModule,
     catalogModule,
     cartModule,
-    ordersModule
+    orderModule
 )

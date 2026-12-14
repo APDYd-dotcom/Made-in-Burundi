@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -66,6 +67,7 @@ fun ProductDetailScreen(
     slug: String,
     onBack: () -> Unit,
     onManufacturerClick: (String) -> Unit,
+    onViewCart: () -> Unit = {},
     viewModel: ProductDetailViewModel = koinViewModel()
 ) {
     LaunchedEffect(slug) { viewModel.load(slug) }
@@ -96,7 +98,17 @@ fun ProductDetailScreen(
             if (product != null) {
                 AddToCartBar(
                     product = product,
-                    onAddToCart = { scope.launch { snackbarHostState.showSnackbar(Strings.cartComingSoon) } }
+                    onAddToCart = {
+                        viewModel.addToCart()
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            val result = snackbarHostState.showSnackbar(
+                                message = Strings.addedToCart,
+                                actionLabel = Strings.viewCart
+                            )
+                            if (result == SnackbarResult.ActionPerformed) onViewCart()
+                        }
+                    }
                 )
             }
         }
