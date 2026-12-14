@@ -43,6 +43,7 @@ data class Order(
     @SerialName("customer_notes") val customerNotes: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
     val client: Int? = null,
+    @SerialName("address_id") val addressId: Int? = null,
     @SerialName("delivery_address") val deliveryAddress: Int? = null
 )
 
