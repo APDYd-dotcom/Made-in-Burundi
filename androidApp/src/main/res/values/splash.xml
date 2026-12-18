@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launch screen: Made in Burundi logo on white, then the normal app theme. -->
+    <style name="Theme.Mib.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@android:color/white</item>
+        <!-- 288dp square with the logo kept inside the 192dp safe circle. -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <!-- Dark status bar icons on the white splash, even in phone dark mode. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item>
+    </style>
+</resources>
