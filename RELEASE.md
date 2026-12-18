@@ -138,7 +138,7 @@ Shared code already calls `Telemetry`; on iOS it does nothing for now. To enable
 | Short description (≤ 80 chars) | ✅ draft below | |
 | Full description (≤ 4000 chars) | ✅ draft below | |
 | App icon 512×512 PNG | ✅ | `androidApp/src/main/ic_launcher-playstore.png` |
-| Feature graphic 1024×500 | ❌ | Logo on white or green |
+| Feature graphic 1024×500 | ✅ | `store/feature-graphic-en.png` and `store/feature-graphic-fr.png` (upload the French one under the French listing). Regenerate with `store/FeatureGraphic.java` |
 | Phone screenshots (2–8) | ❌ | Home, product, cart, orders, profile |
 | Privacy policy URL | ⚠️ | `https://madeinburundi.shop/privacy/` exists, but still shows the website template's placeholder text. Draft ready in `legal/privacy-policy.md` (EN/FR): fill in the brackets, have it reviewed, publish it there. Play reviews the page content |
 | Terms & conditions | ⚠️ | `https://madeinburundi.shop/terms/` exists, but also still shows placeholder text. Draft ready in `legal/terms.md` (EN/FR). Not required by Play, but needed for cash-on-delivery orders |
