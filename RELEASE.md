@@ -15,7 +15,7 @@ Work through it top to bottom. ✅ done · ⚠️ started, needs you · ❌ not 
 | Item | Status | Where |
 | :--- | :--- | :--- |
 | Unit tests (24) | ✅ | `shared/src/commonTest/` — section 1 |
-| CI on every push, signed bundle on tags | ✅ | `.github/workflows/ci.yml` — section 2. First run on GitHub not checked yet: open the **Actions** tab |
+| CI on every push, signed bundle on tags | ✅ | `.github/workflows/ci.yml` — section 2. First run passed on 18 Dec 2026 (tests + debug APK in about 4 minutes) |
 | Release signing setup | ✅ | `androidApp/build.gradle.kts` — section 3 |
 | Crashlytics & Analytics code | ✅ | `core/telemetry/`, `FirebaseTelemetry.kt` — section 4 |
 | Feature graphic (EN/FR) | ✅ | `store/` — section 6 |
