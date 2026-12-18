@@ -1,6 +1,8 @@
 package bi.vovota.mib.features.cart.ui
 
 import androidx.lifecycle.ViewModel
+import bi.vovota.mib.core.telemetry.Telemetry
+import bi.vovota.mib.core.telemetry.TelemetryEvents
 import androidx.lifecycle.viewModelScope
 import bi.vovota.mib.core.network.NetworkResult
 import bi.vovota.mib.core.network.toFriendlyMessage
@@ -165,6 +167,15 @@ class CartViewModel(
             checkout.update { it.copy(isPlacingOrder = false) }
             when (result) {
                 is NetworkResult.Success -> {
+                    Telemetry.logEvent(
+                        TelemetryEvents.PURCHASE,
+                        mapOf(
+                            "transaction_id" to result.data.id.toString(),
+                            "value" to items.sumOf { it.lineTotal },
+                            "currency" to "BIF",
+                            "items" to items.size
+                        )
+                    )
                     cartRepository.clear()
                     _events.send(CartEvent.OrderCreated(result.data.id))
                 }

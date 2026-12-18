@@ -2,6 +2,7 @@ package bi.vovota.mib.core.network
 
 import bi.vovota.mib.core.config.AppConfig
 import bi.vovota.mib.core.i18n.Strings
+import bi.vovota.mib.core.telemetry.Telemetry
 import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -28,6 +29,10 @@ val AppJson = Json {
     ignoreUnknownKeys = true
     coerceInputValues = true
     isLenient = true
+    // Send fields even when they hold their default value (e.g. is_default = true, or a business
+    // name cleared to ""); otherwise the server never hears about them. Nulls are left out.
+    encodeDefaults = true
+    explicitNulls = false
 }
 
 suspend fun HttpClient.getJson(path: String, params: Map<String, String?> = emptyMap()): JsonElement {
@@ -72,10 +77,12 @@ suspend fun <T> apiCall(endpoint: String, block: suspend () -> T): NetworkResult
         throw e
     } catch (e: ApiStatusException) {
         Napier.e("API $endpoint failed: HTTP ${e.statusCode} - ${e.errorBody}")
+        Telemetry.log("API $endpoint failed: HTTP ${e.statusCode}")
         val msg = e.errorBody?.takeIf { it.isNotBlank() } ?: "Server error (${e.statusCode})"
         NetworkResult.Error(msg, e.statusCode)
     } catch (e: Exception) {
         Napier.e("API $endpoint failed: ${e::class.simpleName} - ${e.message}")
+        Telemetry.log("API $endpoint failed: ${e::class.simpleName}")
         NetworkResult.Error(e.message ?: "Network error")
     }
 }

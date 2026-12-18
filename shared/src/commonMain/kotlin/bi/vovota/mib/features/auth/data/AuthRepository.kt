@@ -1,6 +1,8 @@
 package bi.vovota.mib.features.auth.data
 
 import bi.vovota.mib.core.network.NetworkResult
+import bi.vovota.mib.core.telemetry.Telemetry
+import bi.vovota.mib.core.telemetry.TelemetryEvents
 import bi.vovota.mib.core.storage.StorageManager
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CancellationException
@@ -43,6 +45,7 @@ class AuthRepository(
             storage.saveAuthToken(token)
             storage.saveUser(name, email)
             _isLoggedIn.value = true
+            Telemetry.logEvent(TelemetryEvents.LOGIN, mapOf("method" to "google"))
             NetworkResult.Success(LoginResult(token, name, email))
         } catch (e: CancellationException) {
             throw e

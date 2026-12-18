@@ -18,6 +18,7 @@ Each skill links to where it is used in the code, so it can be checked.
 | **Networking** | Ktor client, REST/OpenAPI integration, token authentication, error handling |
 | **Data** | kotlinx.serialization, local persistence, bundled offline datasets |
 | **Auth** | Google Sign-In (Credential Manager on Android), server token exchange |
+| **Quality & release** | Unit tests, Ktor MockEngine, GitHub Actions CI, release signing, Firebase Crashlytics & Analytics |
 | **Tooling** | Android Studio, Gradle version catalogs, Xcode, adb, logcat, Git & GitHub |
 
 ---
@@ -123,10 +124,20 @@ Each skill links to where it is used in the code, so it can be checked.
 
 ---
 
-## Not covered yet
+## 11. Testing, CI/CD & Release
 
-Areas this project does not include today, and natural next steps:
+- **Unit tests** in `shared/src/commonTest` with `kotlin.test` and `kotlinx-coroutines-test`: price formatting, API helpers, cart rules, address repository.
+- **HTTP mocking** with Ktor `MockEngine` to check the exact JSON sent to the API. These tests found two real bugs: default values such as `is_default` and cleared business fields were never sent.
+- **In-memory storage** (`MapSettings`) to test persistence without a device.
+- **GitHub Actions CI** (`.github/workflows/ci.yml`): tests and a debug APK on every push; a signed release bundle (AAB) on version tags, using encrypted secrets.
+- **Release signing** read from a git-ignored `keystore.properties` or CI environment variables.
+- **Firebase Crashlytics & Analytics** behind a platform-neutral `Telemetry` interface. It is switched on only when the config file is present, sends nothing from debug builds, and never sends personal data.
+- **Store preparation**: Play listing texts (EN/FR), data safety and release checklist (`RELEASE.md`).
 
-- **Automated tests** (unit tests for view models and repositories, UI tests).
-- **CI/CD** (building and checking every push automatically).
-- **Release work**: signed builds, store listings, crash reporting and analytics.
+---
+
+## Next steps
+
+- UI tests for the main flow (sign in → cart → order).
+- Code shrinking (R8) for smaller release builds.
+- iOS build in CI and Firebase on iOS.

@@ -2,6 +2,8 @@ package bi.vovota.mib.features.cart.data
 
 import bi.vovota.mib.core.network.AppJson
 import bi.vovota.mib.core.storage.StorageManager
+import bi.vovota.mib.core.telemetry.Telemetry
+import bi.vovota.mib.core.telemetry.TelemetryEvents
 import bi.vovota.mib.features.products.data.Product
 import bi.vovota.mib.features.products.data.coverImageUrl
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +37,7 @@ class CartRepository(private val storage: StorageManager) {
             )
         }
         save(updated)
+        Telemetry.logEvent(TelemetryEvents.ADD_TO_CART, mapOf("item_id" to product.id.toString(), "currency" to "BIF"))
     }
 
     fun setQuantity(productId: Int, quantity: Long) {

@@ -15,7 +15,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.json.Json
 
 object HttpClientFactory {
     fun create(storageManager: StorageManager): HttpClient {
@@ -32,12 +31,7 @@ object HttpClientFactory {
             }
 
             install(ContentNegotiation) {
-                json(Json {
-                    ignoreUnknownKeys = true
-                    coerceInputValues = true
-                    prettyPrint = true
-                    isLenient = true
-                })
+                json(AppJson)
             }
 
             install(HttpTimeout) {

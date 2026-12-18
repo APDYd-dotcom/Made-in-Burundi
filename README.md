@@ -36,6 +36,8 @@ One Kotlin Multiplatform codebase; the UI is written once in Compose Multiplatfo
 - **Compose resources** — logo and the bundled location data
 - **AndroidX SplashScreen** — logo splash on every Android version
 - **Credential Manager / Google ID** — Google sign-in on Android
+- **Firebase Crashlytics & Analytics** — crash reports and key events (on when `google-services.json` is present)
+- **kotlin.test**, **Ktor MockEngine** and **GitHub Actions** — unit tests and CI
 
 ---
 
@@ -137,6 +139,16 @@ The province / commune / zone / colline lists come from a file bundled in the ap
      ./gradlew :androidApp:installDebug
      ```
    - **iOS:** open `iosApp/iosApp.xcodeproj` in Xcode and run.
+
+## ✅ Tests, CI & Release
+
+```bash
+./gradlew :shared:testAndroidHostTest    # unit tests
+./gradlew :androidApp:bundleRelease      # Play bundle (signed when keystore.properties exists)
+```
+
+- CI runs the tests and builds an APK on every push to `dev` and `main`, and a signed bundle on tags `v*`.
+- Signing, Firebase setup and the Play / App Store checklist: **[RELEASE.md](RELEASE.md)**.
 
 ---
 

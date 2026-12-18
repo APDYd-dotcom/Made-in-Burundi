@@ -40,6 +40,15 @@ All UI and logic live in `shared/src/commonMain/kotlin/bi/vovota/mib/`. Read `RE
 - If the user is using the phone (typing in a field, etc.), stop sending taps.
 - The shell is **zsh**: a variable holding a command with spaces doesn't word-split. Use a function instead.
 
+## Tests, CI, release
+
+- Unit tests: `shared/src/commonTest`, run with `./gradlew :shared:testAndroidHostTest`. Add a test with every bug fix. Mock HTTP with Ktor `MockEngine`; mock storage with `StorageManager(MapSettings())`.
+- `AppJson` (used by the HTTP client too) sends default values and leaves out nulls. Keep it that way, or fields like `is_default` stop reaching the API.
+- CI: `.github/workflows/ci.yml`. Signing: `keystore.properties` (git-ignored) or `MIB_*` env vars. Never commit keys.
+- Telemetry: call `Telemetry.logEvent(...)` from shared code; Firebase is on only when `androidApp/google-services.json` exists. Never send names, emails, phones or addresses.
+- Firebase BoM is pinned to 34.4.0: 35.x libraries need a newer Kotlin than this project (metadata 2.4 vs 2.2). Upgrade Kotlin/AGP first.
+- Full guide: `RELEASE.md`.
+
 ## Code layout
 
 ```
@@ -48,6 +57,7 @@ core/di         AppModule.kt — Koin modules (register every new repository and
 core/i18n       Strings (EN/FR, Compose state), LanguageManager (saves language; created at start)
 core/network    HttpClientFactory (base URL, Token header), ApiHelpers (getJson, sendJson, apiCall, toItem, toItemList), NetworkResult
 core/storage    StorageManager (token, user, cart JSON, language)
+core/telemetry  Telemetry (crash/analytics interface; Firebase on Android)
 core/theme      Colors (BurundiGreenPrimary #0E7A25, BurundiRedAccent #CE1126…), MibTheme
 core/ui         MibTopBar, FormField, RemoteImage, shimmer/empty/error views
 features/<x>/data   @Serializable models + Repository
