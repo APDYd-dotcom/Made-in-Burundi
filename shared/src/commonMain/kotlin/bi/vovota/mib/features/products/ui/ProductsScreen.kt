@@ -18,8 +18,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -87,14 +89,30 @@ fun ProductsScreen(
                         FilterChip(
                             selected = state.selectedCategoryId == null,
                             onClick = { viewModel.onCategorySelected(null) },
-                            label = { Text(Strings.allCategories) }
+                            label = { Text(Strings.allCategories, fontWeight = FontWeight.Medium) },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = null
                         )
                     }
                     items(state.categories, key = { it.id }) { category ->
                         FilterChip(
                             selected = state.selectedCategoryId == category.id,
                             onClick = { viewModel.onCategorySelected(category.id) },
-                            label = { Text(category.name) }
+                            label = { Text(category.name, fontWeight = FontWeight.Medium) },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            border = null
                         )
                     }
                 }

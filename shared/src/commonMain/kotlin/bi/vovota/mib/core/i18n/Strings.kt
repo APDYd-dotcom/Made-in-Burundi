@@ -1,12 +1,17 @@
 package bi.vovota.mib.core.i18n
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 enum class AppLanguage(val code: String, val label: String) {
     ENGLISH("en", "English"),
     FRENCH("fr", "Français")
 }
 
 object Strings {
-    var currentLanguage: AppLanguage = AppLanguage.ENGLISH
+    /** Compose state: every screen that shows a string redraws when the language changes. */
+    var currentLanguage: AppLanguage by mutableStateOf(AppLanguage.ENGLISH)
 
     fun get(en: String, fr: String): String {
         return if (currentLanguage == AppLanguage.FRENCH) fr else en
@@ -174,6 +179,15 @@ object Strings {
     val businessRegistration get() = get("Registration number (RC)", "Numéro du registre de commerce (RC)")
     val taxNumber get() = get("Tax number (NIF)", "Numéro d'identification fiscale (NIF)")
     val profileSaved get() = get("Profile saved", "Profil enregistré")
+    val accountSection get() = get("Account", "Compte")
+    val preferencesSection get() = get("Preferences", "Préférences")
+    val languageLabel get() = get("Language", "Langue")
+    val notSet get() = get("Not set", "Non renseigné")
+    val logoutConfirmTitle get() = get("Log out?", "Se déconnecter ?")
+    val logoutConfirmText get() = get(
+        "You will need to sign in again to place orders.",
+        "Vous devrez vous reconnecter pour passer des commandes."
+    )
     val profileLoadFailed get() = get("Could not load your profile", "Impossible de charger votre profil")
 
     fun orderStatus(status: String?): String = when (status?.uppercase()) {

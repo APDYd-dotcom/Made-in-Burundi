@@ -86,10 +86,13 @@ fun HomeScreen(
                 EmptyView(Strings.noProductsFound)
             }
             else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
+                item {
+                    Spacer(Modifier.height(65.dp))
+                }
                 item {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Text(

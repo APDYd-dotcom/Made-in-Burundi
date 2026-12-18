@@ -27,7 +27,8 @@ import org.koin.dsl.module
 
 val coreModule = module {
     single { StorageManager() }
-    single { LanguageManager(get()) }
+    // Created at start so the saved language is applied before the first screen.
+    single(createdAtStart = true) { LanguageManager(get()) }
     single { HttpClientFactory.create(get()) }
 }
 
