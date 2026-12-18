@@ -140,13 +140,13 @@ Shared code already calls `Telemetry`; on iOS it does nothing for now. To enable
 | App icon 512×512 PNG | ✅ | `androidApp/src/main/ic_launcher-playstore.png` |
 | Feature graphic 1024×500 | ❌ | Logo on white or green |
 | Phone screenshots (2–8) | ❌ | Home, product, cart, orders, profile |
-| Privacy policy URL | ⚠️ | `https://madeinburundi.shop/privacy/` exists, but still shows the website template's placeholder text. Publish the real policy there before submitting; Play reviews the page content |
-| Terms & conditions | ⚠️ | `https://madeinburundi.shop/terms/` exists, but also still shows placeholder text. Not required by Play, but needed for cash-on-delivery orders (cancellation, returns, delivery) |
+| Privacy policy URL | ⚠️ | `https://madeinburundi.shop/privacy/` exists, but still shows the website template's placeholder text. Draft ready in `legal/privacy-policy.md` (EN/FR): fill in the brackets, have it reviewed, publish it there. Play reviews the page content |
+| Terms & conditions | ⚠️ | `https://madeinburundi.shop/terms/` exists, but also still shows placeholder text. Draft ready in `legal/terms.md` (EN/FR). Not required by Play, but needed for cash-on-delivery orders |
 | Data safety form | ❌ | Collected: email, name, phone, address (account and orders); crash logs and app interactions (Firebase). Encrypted in transit; users can ask for deletion |
 | Content rating questionnaire | ❌ | Shopping app, no user content |
 | Category | ✅ | Shopping |
 | Target countries | ✅ | Burundi (add others later) |
-| Account deletion link | ❌ | Play requires a web page or method for users to delete their account |
+| Account deletion link | ⚠️ | Play requires one. The API has no delete endpoint, so the privacy draft offers deletion by email; use `https://madeinburundi.shop/privacy/` as the link, or add a delete button later |
 
 First upload goes to **Internal testing** (testers by email), then **Closed testing**, then **Production**. New personal developer accounts must run a closed test with at least 12 testers for 14 days before production.
 
