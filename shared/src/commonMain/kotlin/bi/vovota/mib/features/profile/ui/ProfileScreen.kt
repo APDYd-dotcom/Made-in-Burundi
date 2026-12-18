@@ -242,10 +242,6 @@ private fun ProfileHeader(
             )
         }
         Spacer(Modifier.height(10.dp))
-        Pill(
-            icon = if (isBusiness) Icons.Outlined.Business else Icons.Filled.Person,
-            text = if (isBusiness) Strings.clientBusiness else Strings.clientIndividual
-        )
         if (onEdit != null) {
             Spacer(Modifier.height(16.dp))
             OutlinedButton(
